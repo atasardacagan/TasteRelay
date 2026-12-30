@@ -1,6 +1,9 @@
 # Spotify archives and reports
 *.zip
 *.csv
+*.tsv
+*TasteRelay-*.txt
+*TasteRelay-*.png
 *.json
 *.jsonl
 *.tar*

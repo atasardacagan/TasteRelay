@@ -110,3 +110,18 @@ test('CSV quotes cells and guards against formulas', () => {
   assert.ok(text.includes("'=1+2"));
   assert.ok(text.includes('"A ""B"", C"'));
 });
+
+test('a changed file with intact JSON is caught by its ZIP checksum',async()=>{
+  const f=zip(history,[sample],false);
+  const raw=Buffer.from(await f.arrayBuffer());
+  const idx=raw.indexOf(Buffer.from('180000'));
+  assert.ok(idx>0);
+  raw[idx]=0x32;
+  await assert.rejects(readExports([new File([raw],'changed.zip')],()=>{}),/archive/);
+});
+test('accept UTF-8 byte order marks and ignore unrelated account files',async()=>{
+  const lib=collection();
+  await readExports([new File(['\ufeff'+JSON.stringify([basic])],'StreamingHistory_music_0.json'),
+    new File(['{bad'],'Payments.json'),new File(['{bad'],'StreamingHistory_podcast_1.json')],lib.ingest);
+  assert.equal(lib.rank().count,1);
+});
