@@ -3,67 +3,198 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src blob:; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>TasteRelay • Spotify → YouTube Music</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%235c38eb'/%3E%3Cpath d='M8 18v6m8-14v20m8-16v12m8-10v6' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>/* CSS */</style>
 </head>
 <body>
-<main>
-  <header>
-    <div id="brand"><b class="logo" aria-hidden="true"><i></i><i></i><i></i></b>TasteRelay <small>v0.1.0</small></div>
-    <button id="lang">Türkçe</button>
-  </header>
-  <noscript>Open the downloaded HTML file in a browser with JavaScript enabled.</noscript>
-  <section class="hero">
-    <div class="disc" aria-hidden="true"></div>
-    <strong>SPOTIFY &nbsp; / &nbsp; YOUTUBE MUSIC</strong>
-    <h1 data-copy="title"></h1>
-    <p data-copy="intro"></p>
-    <nav>
-      <input type="file" multiple accept=".zip,.json" hidden id="files">
-      <button id="choose" data-copy="choose"></button>
-      <button id="demo" data-copy="demo"></button>
-    </nav>
-  </section>
-  <p id="msg" role="status"></p>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4M12 16V3m-5 5 5-5 5 5"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3M12 3v12m-5-5 5 5 5-5"/></symbol>
+  <symbol id="i-mix" viewBox="0 0 24 24"><path d="M3 9v6m5-11v16m5-13v10m5-12v14m4-10v6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z" fill="currentColor"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></symbol>
+  <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+  <symbol id="i-yt" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z" fill="currentColor" stroke-width="1"/></symbol>
+  <symbol id="i-cover" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 4 4 4-6 4 6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h12M3 10h9M3 15h6m10 2V7l3 1"/><ellipse cx="15.8" cy="18" rx="3.2" ry="2.6"/></symbol>
+</svg>
+<header class="wrap">
+  <div class="brand"><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>TasteRelay</div>
+  <nav>
+    <button class="text" id="help" data-t="help"></button>
+    <button class="text" id="lang" data-i="globe"><span></span></button>
+    <a class="github icon" href="https://github.com/atasardacagan/TasteRelay" rel="noopener noreferrer" target="_blank" aria-label="GitHub">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.6 11.6 0 0 0-3.7 22.6c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.8.1-.8.1-.8 1.2.1 1.9 1.3 1.9 1.3 1 1.8 2.7 1.3 3.3 1a2.6 2.6 0 0 1 .8-1.6c-2.6-.3-5.4-1.3-5.4-5.8 0-1.3.5-2.4 1.3-3.2-.1-.3-.6-1.5.1-3.2 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0c2.2-1.5 3.2-1.2 3.2-1.2.7 1.7.3 2.9.1 3.2.9.8 1.3 1.9 1.3 3.2 0 4.5-2.8 5.5-5.4 5.8.5.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.6 11.6 0 0 0 12 .7Z"/></svg>
+    </a>
+  </nav>
+</header>
+<main class="wrap">
+  <noscript>Open TasteRelay in a browser with JavaScript enabled. Tarayıcında JavaScript’i etkinleştir.</noscript>
+  <input type="file" id="files" hidden multiple accept=".zip,.json">
+  <input type="file" id="resumeFile" hidden accept=".json">
+  <div id="loading" hidden><span id="stage" role="status"></span><button id="cancel" class="text" data-t="cancel"></button></div>
+  <p id="msg" role="alert"></p>
   <section id="start">
-    <h2 data-copy="start"></h2>
-    <p id="intro" data-copy="help"></p>
-    <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noreferrer noopener" data-copy="request"></a>
-  </section>
-  <section id="results" hidden>
-    <div class="line"><h2 id="heading"></h2><button id="clear" data-copy="reset"></button></div>
-    <p class="meta" id="meta" aria-live="polite"></p>
-    <div id="guide">
-      <span data-copy="guide"></span>
-      <a href="https://music.youtube.com/tasteprofile" rel="noreferrer noopener" target="_blank" data-copy="taste"></a>
+    <div class="hero">
+      <div class="pitch">
+        <div class="route"><b><i></i>Spotify</b><span data-i="next"></span><b><i></i>YouTube Music</b></div>
+        <h1><span data-t="title"></span> <em data-t="accent"></em></h1>
+        <p data-t="lead"></p>
+        <div class="actions">
+          <button class="primary" id="choose" data-i="upload"><span data-t="choose"></span></button>
+          <button id="demo" data-i="play"><span data-t="demo"></span></button>
+        </div>
+        <div class="note" data-i="lock"><span data-t="local"></span></div>
+        <small id="offlineHint" data-t="launcher"></small>
+      </div>
+      <div class="artwork" aria-hidden="true">
+        <div class="vinyl"></div>
+        <canvas id="sleeve" width="1000" height="1000"></canvas>
+        <svg class="spark" viewBox="0 0 100 100"><path d="M50 0Q51 48 100 50 52 51 50 100 49 52 0 50 48 49 50 0"/></svg>
+        <svg class="spark tiny" viewBox="0 0 100 100"><path d="M50 0Q51 48 100 50 52 51 50 100 49 52 0 50 48 49 50 0"/></svg>
+      </div>
     </div>
-    <nav>
-      <select id="type">
-        <option value="mix" data-copy="mix"></option>
-        <option value="artist" data-copy="artist"></option>
-        <option value="track" data-copy="track"></option>
-      </select>
-      <select id="period">
-        <option value="180" data-copy="half"></option>
-        <option value="90" data-copy="quarter"></option>
-        <option value="365" data-copy="year"></option>
-        <option value="0" data-copy="ever"></option>
-      </select>
-      <input id="q" type="search">
-      <button id="save" data-copy="save"></button>
-    </nav>
-    <small id="hint"></small>
-    <div id="list"></div>
-    <button id="more" data-copy="more"></button>
+    <div class="steps">
+      <div><span class="num">01</span><h2 data-t="ask"></h2><p data-t="askText"></p>
+        <a target="_blank" rel="noopener noreferrer" href="https://www.spotify.com/account/privacy/" data-t="request"></a></div>
+      <div><span class="num">02</span><h2 data-t="shape"></h2><p data-t="shapeText"></p></div>
+      <div><span class="num">03</span><h2 data-t="send"></h2><p data-t="sendText"></p>
+        <button class="text" id="resume" data-t="resume"></button></div>
+    </div>
   </section>
-  <details><summary data-copy="why"></summary><p data-copy="method"></p><p data-copy="limits"></p></details>
-  <footer data-copy="privacy"></footer>
+
+  <section id="results" hidden>
+    <div class="spread top">
+      <div><div id="source" class="eyebrow"></div><h1 tabindex="-1" id="heading" data-t="results"></h1></div>
+      <div class="actions">
+        <select id="period" data-label="period">
+          <option value="30" data-t="month"></option><option value="90" selected data-t="quarter"></option>
+          <option value="180" data-t="half"></option><option value="365" data-t="year"></option><option value="0" data-t="ever"></option>
+          <optgroup id="months"></optgroup>
+        </select>
+        <button id="clear" class="text" data-i="x"><span data-t="clear"></span></button>
+      </div>
+    </div>
+    <div id="report">
+      <div class="stats"><div id="dates"></div><div id="stats"></div><div id="insight"></div></div>
+      <div class="timeline">
+        <div class="spread"><b data-t="timeline"></b><small id="monthLabel"></small></div>
+        <div id="bars"></div><div class="spread" id="axis"></div>
+      </div>
+    </div>
+    <div class="workspace">
+      <div class="catalog">
+        <div class="tabs spread">
+          <nav id="views">
+            <button data-view="mix" data-t="mix"></button><button data-view="track" data-t="track"></button><button data-view="artist" data-t="artist"></button>
+          </nav>
+          <label class="search" data-i="find"><input id="q" type="search" data-label="filter"></label>
+        </div>
+        <div id="controls">
+          <select id="focus" data-label="style">
+            <option value="balance" data-t="balance"></option><option value="now" data-t="now"></option>
+            <option id="rising" value="rising" data-t="rising"></option><option id="gems" value="gems" data-t="gems"></option>
+          </select>
+          <label><span data-t="cap"></span> <select id="cap"><option>1</option><option selected>2</option><option>3</option><option>5</option></select></label>
+          <label><span data-t="max"></span> <select id="limit"><option>10</option><option>20</option><option selected>30</option><option>50</option><option>100</option></select></label>
+        </div>
+        <p id="hint"></p>
+        <div id="list"></div>
+        <button id="more" data-t="more"></button>
+        <div class="spread summary"><span id="total" role="status"></span><button class="text" id="save" data-i="save"><span data-t="report"></span></button></div>
+      </div>
+      <aside>
+        <div class="spread"><h2 data-t="myList"></h2><span id="size"></span></div>
+        <button class="picture" id="design" data-label="design"><canvas id="cover" width="560" height="560"></canvas><span data-i="cover" data-txt="design"></span></button>
+        <div class="coverage" id="coverage"></div>
+        <p id="description"></p>
+        <button id="useMix" data-t="useMix"></button>
+        <button id="review" class="primary"><span data-t="review"></span><i data-i="next"></i></button>
+      </aside>
+    </div>
+    <div class="compact"><button id="reviewMobile" class="primary" data-i="list"><span></span></button></div>
+  </section>
+  <div id="drop" hidden data-t="drop"></div>
 </main>
+<footer class="wrap spread"><span>TasteRelay &nbsp; v0.2.0 &nbsp; · &nbsp; MIT</span><button class="text" id="privacy" data-t="privacy"></button></footer>
+
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="spread"><h2 id="guideTitle" data-t="help"></h2><button class="icon" data-close data-i="x" data-label="close"></button></div>
+  <h3 data-t="ask"></h3><p data-t="guideFiles"></p>
+  <a target="_blank" rel="noopener noreferrer" href="https://www.spotify.com/account/privacy/" data-t="request"></a>
+  <h3 data-t="shape"></h3><p data-t="rank"></p><p data-t="compareHelp"></p>
+  <h3 data-t="send"></h3><p data-t="sendHelp"></p>
+  <h3 data-t="privacy"></h3><p data-t="policy"></p>
+</dialog>
+<dialog id="studio" aria-labelledby="studioTitle">
+  <div class="spread"><h2 id="studioTitle" data-t="design"></h2><button class="icon" data-close data-i="x" data-label="close"></button></div>
+  <nav class="sides">
+    <button id="front" aria-pressed="true" data-t="front"></button>
+    <button id="reverse" aria-pressed="false" data-t="reverse"></button>
+  </nav>
+  <canvas id="print" width="1600" height="1600"></canvas>
+  <label class="editor"><span data-t="albumTitle"></span><input id="albumTitle" maxlength="60" placeholder="TasteRelay" autocomplete="off"></label>
+  <div class="spread"><button id="shuffle" data-t="shuffle"></button><button class="primary" id="png" data-i="save"><span>PNG</span></button></div>
+  <small id="artHint" data-t="artHelp"></small>
+</dialog>
+<dialog id="tray" aria-labelledby="trayTitle">
+  <div class="spread"><h2 id="trayTitle" data-t="myList"></h2><button id="closeTray" class="icon" data-i="x" data-label="close"></button></div>
+  <div id="trayMeta" role="status"></div>
+  <progress id="progress" max="1" value="0" data-label="done"></progress>
+  <div class="actions exports">
+    <button class="primary" id="download" data-i="save"><span data-t="export"></span></button>
+    <select id="format" data-label="format"><option value="csv" data-t="csv"></option><option value="txt" data-t="txt"></option><option value="artists" data-t="artistFile"></option></select>
+    <label><input type="checkbox" id="pending"> <span data-t="pending"></span></label>
+  </div>
+  <details id="tips"><summary data-t="howTransfer"></summary>
+    <p data-t="sendHelp"></p>
+    <a href="https://soundiiz.com/tutorial/import-excel-to-youtube-music" rel="noopener noreferrer" target="_blank" data-t="tutorial"></a>
+    <p data-t="manual"></p>
+  </details>
+  <div class="spread tools">
+    <input id="destination" type="file" hidden accept=".csv,.tsv">
+    <button class="text" id="compare" data-i="find"><span data-t="compare"></span></button>
+    <button class="text" id="session" data-i="save"><span data-t="session"></span></button>
+    <button class="text" id="designTray" data-i="cover"><span data-t="design"></span></button>
+  </div>
+  <p class="muted" data-t="resumeHelp"></p>
+  <p id="alert" role="alert"></p>
+  <div class="queue" id="queue"></div>
+  <div class="spread bottom"><button class="text" id="empty" data-t="emptyList"></button><button id="back" data-t="back"></button></div>
+</dialog>
+<dialog id="comparison" aria-labelledby="compareTitle">
+  <div class="spread"><h2 id="compareTitle" data-t="compare"></h2><button class="icon" data-close data-i="x" data-label="close"></button></div>
+  <p data-t="compareInfo"></p><p id="matchInfo"></p>
+  <div class="queue" id="matched"></div>
+  <div class="actions"><button id="apply" class="primary" data-t="apply"></button><button data-close data-t="cancel"></button></div>
+</dialog>
+<dialog id="confirm" aria-labelledby="question">
+  <h2 id="question"></h2><p data-t="unsaved"></p>
+  <div class="actions"><button data-close data-t="cancel"></button><button id="accept" class="primary" data-t="yes"></button></div>
+</dialog>
+<div id="notice" role="status"></div>
+<script id="core">
+'use strict';
+/* CORE */
+</script>
+<script id="worker" type="text/plain">
+'use strict';
+/* WORKER */
+</script>
 <script>
 'use strict';
-/* JS */
+/* APP */
 </script>
 </body>
 </html>
