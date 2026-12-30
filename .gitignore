@@ -1,0 +1,17 @@
+# Spotify archives and reports
+*.zip
+*.csv
+*.json
+*.jsonl
+*.tar*
+.env*
+*.log
+*.pem
+*.key
+*.har
+.DS_Store
+Thumbs.db
+node_modules/
+coverage/
+data/
+exports/

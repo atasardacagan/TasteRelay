@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>TasteRelay • Spotify → YouTube Music</title>
+<style>/* CSS */</style>
+</head>
+<body>
+<main>
+  <header>
+    <div id="brand"><b class="logo" aria-hidden="true"><i></i><i></i><i></i></b>TasteRelay <small>v0.1.0</small></div>
+    <button id="lang">Türkçe</button>
+  </header>
+  <noscript>Open the downloaded HTML file in a browser with JavaScript enabled.</noscript>
+  <section class="hero">
+    <div class="disc" aria-hidden="true"></div>
+    <strong>SPOTIFY &nbsp; / &nbsp; YOUTUBE MUSIC</strong>
+    <h1 data-copy="title"></h1>
+    <p data-copy="intro"></p>
+    <nav>
+      <input type="file" multiple accept=".zip,.json" hidden id="files">
+      <button id="choose" data-copy="choose"></button>
+      <button id="demo" data-copy="demo"></button>
+    </nav>
+  </section>
+  <p id="msg" role="status"></p>
+  <section id="start">
+    <h2 data-copy="start"></h2>
+    <p id="intro" data-copy="help"></p>
+    <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noreferrer noopener" data-copy="request"></a>
+  </section>
+  <section id="results" hidden>
+    <div class="line"><h2 id="heading"></h2><button id="clear" data-copy="reset"></button></div>
+    <p class="meta" id="meta" aria-live="polite"></p>
+    <div id="guide">
+      <span data-copy="guide"></span>
+      <a href="https://music.youtube.com/tasteprofile" rel="noreferrer noopener" target="_blank" data-copy="taste"></a>
+    </div>
+    <nav>
+      <select id="type">
+        <option value="mix" data-copy="mix"></option>
+        <option value="artist" data-copy="artist"></option>
+        <option value="track" data-copy="track"></option>
+      </select>
+      <select id="period">
+        <option value="180" data-copy="half"></option>
+        <option value="90" data-copy="quarter"></option>
+        <option value="365" data-copy="year"></option>
+        <option value="0" data-copy="ever"></option>
+      </select>
+      <input id="q" type="search">
+      <button id="save" data-copy="save"></button>
+    </nav>
+    <small id="hint"></small>
+    <div id="list"></div>
+    <button id="more" data-copy="more"></button>
+  </section>
+  <details><summary data-copy="why"></summary><p data-copy="method"></p><p data-copy="limits"></p></details>
+  <footer data-copy="privacy"></footer>
+</main>
+<script>
+'use strict';
+/* JS */
+</script>
+</body>
+</html>

@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>TasteRelay • Spotify → YouTube Music</title>
+<style>*{box-sizing:border-box}
+body{margin:0;background:#f4f4ef;color:#182c29;font:16px/1.52 system-ui,sans-serif}
+main{max-width:996px;padding:22px;margin:auto}
+header,nav,.line,footer{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{margin:6px 0 24px;font-size:13px;font-weight:700;letter-spacing:.04em}
+header span{color:#496258;font-weight:500}
+b.logo{display:inline-flex;align-items:center;gap:4px;margin-right:7px;vertical-align:middle}
+i{height:15px;width:4px;background:#14755e;border-radius:4px}
+i:nth-child(2){height:25px}
+i:last-child{height:19px}
+
+section,details{background:white;padding:24px;border-radius:20px;margin:16px 0;border:1px solid #dfe4da}
+.hero{background:#113f39;color:white;position:relative;overflow:hidden;isolation:isolate;padding:36px}
+.disc{position:absolute;z-index:-1;right:-52px;top:-32px;width:345px;height:345px;border-radius:50%;background:radial-gradient(circle,#123c35 2%,#ff996f 2% 14%,#ffbd96 14% 19%,transparent 19%),repeating-radial-gradient(circle,#2a7361 0 1px,#164c45 2px 5px);transform:rotate(-25deg)}
+.disc:after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 15%,#ffffff1c 23%,transparent 29% 62%,#ffffff18 71%,transparent 79%)}
+
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,5vw,51px);letter-spacing:-.045em;line-height:1.13;margin:10px 0 16px}
+h2{font-size:21px;letter-spacing:-.025em}
+.hero p{max-width:60%;color:#dcf3e6}
+.hero strong{color:#c7f5a3;font-size:12px;letter-spacing:.14em}
+nav{justify-content:flex-start;margin-top:24px}
+button,select,.link{border-radius:10px;padding:11px 15px;background:#eaf2eb;color:#163f36;font:inherit;font-size:14px;font-weight:650;cursor:pointer;border:1px solid transparent;text-decoration:none}
+button:hover,.link:hover{filter:brightness(.93)}
+button:disabled{opacity:.5;cursor:wait}
+#choose{background:#ccfa9f}
+#demo{background:#113f39;color:white;border-color:#68968c}
+small,footer,.meta{color:#526761;font-size:13px}
+p,summary{margin:8px 0}
+summary{cursor:pointer;font-weight:650}
+details{font-size:14px;padding:12px 22px}
+a{color:#086251}
+#msg{color:#863c15;font-weight:600}
+#msg:empty{display:none}
+.item{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:14px 0;border-top:1px solid #e5ebe4;overflow-wrap:anywhere}
+.item b,.item small{display:block}
+.bar{height:5px;border-radius:5px;background:#198568;margin:8px 0 0}
+.item a{font-weight:700;font-size:14px}
+select{max-width:100%}
+footer{margin-top:18px}
+#list{margin-top:15px}
+#more{width:100%}
+#clear{background:transparent;text-decoration:underline}
+#meta{margin:10px 0 18px}
+#intro{max-width:740px}
+#type{background:#183f37;color:white}
+#guide{background:#e7efdf;padding:14px 18px;border-radius:12px;font-size:14px}
+#guide a{font-weight:700}
+
+@media(max-width:800px){.disc{right:-170px;opacity:.65}
+.hero p{max-width:79%}
+}
+@media(max-width:580px){main{padding:13px}
+.hero,section{padding:20px}
+.hero p{max-width:100%}
+.disc{opacity:.26}
+button,select{padding:10px}
+.item{grid-template-columns:21px 1fr auto;gap:7px}
+.item a{font-size:12px}
+header{margin:5px 0}
+nav{gap:8px}
+header span{font-size:11px}
+}
+
+#lang{padding:6px 12px;background:#e0e9e0;font-size:13px}
+#brand{display:flex;align-items:center;font-size:18px;letter-spacing:-.04em}
+#brand small{margin-left:10px;font-weight:500;letter-spacing:.02em}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #d36626;outline-offset:3px}
+.hero h1{max-width:65%}
+#msg{overflow-wrap:anywhere}
+#q{padding:11px 13px;min-width:80px;flex:1;border:1px solid #bec9bf;border-radius:10px;font:inherit;font-size:14px}
+#hint{display:block;margin:12px 0}
+#results{scroll-margin:12px}
+@media(max-width:580px){.hero h1{max-width:100%}#q{flex-basis:100%}#type,#period{flex:1}#brand small{display:none}}</style>
+</head>
+<body>
+<main>
+  <header>
+    <div id="brand"><b class="logo" aria-hidden="true"><i></i><i></i><i></i></b>TasteRelay <small>v0.1.0</small></div>
+    <button id="lang">Türkçe</button>
+  </header>
+  <noscript>Open the downloaded HTML file in a browser with JavaScript enabled.</noscript>
+  <section class="hero">
+    <div class="disc" aria-hidden="true"></div>
+    <strong>SPOTIFY &nbsp; / &nbsp; YOUTUBE MUSIC</strong>
+    <h1 data-copy="title"></h1>
+    <p data-copy="intro"></p>
+    <nav>
+      <input type="file" multiple accept=".zip,.json" hidden id="files">
+      <button id="choose" data-copy="choose"></button>
+      <button id="demo" data-copy="demo"></button>
+    </nav>
+  </section>
+  <p id="msg" role="status"></p>
+  <section id="start">
+    <h2 data-copy="start"></h2>
+    <p id="intro" data-copy="help"></p>
+    <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noreferrer noopener" data-copy="request"></a>
+  </section>
+  <section id="results" hidden>
+    <div class="line"><h2 id="heading"></h2><button id="clear" data-copy="reset"></button></div>
+    <p class="meta" id="meta" aria-live="polite"></p>
+    <div id="guide">
+      <span data-copy="guide"></span>
+      <a href="https://music.youtube.com/tasteprofile" rel="noreferrer noopener" target="_blank" data-copy="taste"></a>
+    </div>
+    <nav>
+      <select id="type">
+        <option value="mix" data-copy="mix"></option>
+        <option value="artist" data-copy="artist"></option>
+        <option value="track" data-copy="track"></option>
+      </select>
+      <select id="period">
+        <option value="180" data-copy="half"></option>
+        <option value="90" data-copy="quarter"></option>
+        <option value="365" data-copy="year"></option>
+        <option value="0" data-copy="ever"></option>
+      </select>
+      <input id="q" type="search">
+      <button id="save" data-copy="save"></button>
+    </nav>
+    <small id="hint"></small>
+    <div id="list"></div>
+    <button id="more" data-copy="more"></button>
+  </section>
+  <details><summary data-copy="why"></summary><p data-copy="method"></p><p data-copy="limits"></p></details>
+  <footer data-copy="privacy"></footer>
+</main>
+<script>
+'use strict';
+// No browser state or network access. Keep only music fields from the export.
+const day = 86400000;
+const clean = x => typeof x === 'string' ? x.trim().normalize('NFC') : '';
+const key = (artist, title) => JSON.stringify([artist, title]).toLowerCase();
+
+function collection() {
+  const liked = new Set();
+  let extended = false;
+  const events = new Map();
+
+  function ingest(data) {
+    if (Array.isArray(data?.tracks)) {
+      for (const r of data.tracks) {
+        if (clean(r?.artist) && clean(r.track)) liked.add(key(clean(r.artist), clean(r.track)));
+      }
+    }
+    if (!Array.isArray(data)) return;
+    for (const r of data) {
+      if (!r || r.incognito_mode || r.episode_name || r.audiobook_title) continue;
+      const ext = r.ms_played != null;
+      if (extended && !ext) continue;
+      const title = clean(r.master_metadata_track_name ?? r.trackName);
+      const artist = clean(r.master_metadata_album_artist_name ?? r.artistName);
+      const ms = r.ms_played ?? r.msPlayed;
+      const stamp = r.ts || (r.endTime && clean(r.endTime).replace(' ', 'T') + 'Z');
+      const t = Date.parse(stamp);
+      if (!artist || !title || !stamp || !Number.isFinite(t) ||
+          !Number.isFinite(ms) || ms <= 0 || ms > day) continue;
+      // Account exports overlap extended history and use less precise timestamps.
+      if (ext && !extended) {
+        events.clear();
+        extended = true;
+      }
+      const skipped = r.skipped === true || ['fwdbtn', 'backbtn'].includes(r.reason_end);
+      const done = !skipped && r.reason_end === 'trackdone';
+      events.set(JSON.stringify([artist, title, t, ms]), {artist, title, t, ms, skipped, done});
+    }
+  }
+
+  function rank(days = 180, mode = 'artist') {
+    let last = 0;
+    for (const e of events.values()) last = Math.max(last, e.t);
+    const from = days ? (Math.floor(last / day) - days + 1) * day : -Infinity;
+    const tracks = new Map(), artists = new Map();
+    let first = last, count = 0;
+    for (const e of events.values()) {
+      if (e.t < from || e.skipped || (e.ms < 30000 && !e.done)) continue;
+      const id = key(e.artist, e.title);
+      const s = tracks.get(id) || {
+        name: e.title, artist: e.artist, score: 0, count: 0, days: new Set(), like: liked.has(id)
+      };
+      s.days.add(Math.floor(e.t / day));
+      s.count++;
+      count++;
+      first = Math.min(first, e.t);
+      s.score += Math.min(4, e.ms / 60000) * (e.done ? 1.25 : 1);
+      tracks.set(id, s);
+    }
+    for (const s of tracks.values()) {
+      s.score = (s.score + 2 * s.days.size) * (s.like ? 1.15 : 1);
+      const id = s.artist.toLowerCase();
+      const a = artists.get(id) || {name:s.artist, count:0, score:0, distinct:0, top:0};
+      a.count += s.count;
+      a.score += s.score;
+      a.distinct++;
+      if (s.score > a.top) {
+        a.top = s.score;
+        a.best = s.name;
+      }
+      artists.set(id, a);
+    }
+    let rows = Array.from((mode === 'artist' ? artists : tracks).values());
+    rows.sort((a,b) => b.score - a.score || b.count - a.count || a.name.localeCompare(b.name));
+    if (mode === 'mix') {
+      // Include quieter corners of the library even when one artist dominates.
+      const counts = new Map();
+      rows = rows.filter(s => {
+        const id = s.artist.toLowerCase();
+        counts.set(id, (counts.get(id) || 0) + 1);
+        return counts.get(id) <= 2;
+      }).slice(0, 30);
+    }
+    return {rows, count, extended, first, last, artists:artists.size, tracks:tracks.size, size:events.size};
+  }
+  return {ingest, rank};
+}
+
+function searchURL(row) {
+  const query = [row.artist, row.name].filter(Boolean).join(' ');
+  return 'https://music.youtube.com/search?q=' + encodeURIComponent(query.toWellFormed());
+}
+
+function csv(rows) {
+  function quote(value) {
+    let text = String(value).replace(/[\x00-\x1F]/g, ' ');
+    if (/^[\s\u200b]*[=+@\-＝＋＠－]/u.test(text)) text = "'" + text;
+    return '"' + text.replaceAll('"','""') + '"';
+  }
+  const data = rows.map((r,i) => [i + 1, r.artist || r.name, r.artist ? r.name : r.best, r.count]);
+  return '\uFEFF' + [['Rank','Artist','Track','Plays'], ...data]
+    .map(row => row.map(quote).join(',')).join('\r\n');
+}
+
+// Only read allowlisted JSON entries into memory. No paths are written to disk.
+const accepted = path => /^(Streaming[_ ]?History(?!.*(?:podcast|video)).*|endsong.*|Your_?Library)\.json$/i
+  .test(path.split(/[\\/]/).pop());
+const maxFile = 100_000_000;
+const invalid = () => { throw new Error('archive'); };
+
+async function* entries(file, budget) {
+  function reserve(bytes) {
+    budget.remaining -= bytes;
+    if (bytes > maxFile || budget.remaining < 0) throw new Error('limit');
+  }
+  if (!/\.zip$/i.test(file.name)) {
+    if (accepted(file.name)) {
+      reserve(file.size);
+      yield file;
+    }
+    return;
+  }
+  // The end of central directory record can be followed by up to 65535 comment bytes.
+  const tail = new DataView(await file.slice(Math.max(0, file.size - 65557)).arrayBuffer());
+  let k = tail.byteLength - 22;
+  while (k >= 0 && tail.getUint32(k,true) !== 0x06054b50) k--;
+  if (k < 0) invalid();
+  const pos = tail.getUint32(k+16,true), count = tail.getUint16(k+10,true);
+  const size = tail.getUint32(k+12,true);
+  if (count > 5000 || size > 8e6 || pos + size > file.size) invalid();
+  const cd = new DataView(await file.slice(pos,pos+size).arrayBuffer());
+  const u16 = i => cd.getUint16(i,true), u32 = i => cd.getUint32(i,true);
+  let p = 0;
+  for (let i = 0; i < count; i++) {
+    if (u32(p) !== 0x02014b50) invalid();
+    const len = u16(p+28), name = new TextDecoder().decode(new Uint8Array(cd.buffer,p+46,len));
+    const method = u16(p+10), start = u32(p+42), packed = u32(p+20);
+    const raw = u32(p+24), flags = u16(p+8);
+    p += 46 + len + u16(p+30) + u16(p+32);
+    if (!accepted(name) || name.startsWith('__MACOSX/')) continue;
+    reserve(raw);
+    if ((flags & 1) || ![0,8].includes(method) || packed > maxFile + 1000000) invalid();
+    const local = new DataView(await file.slice(start,start+30).arrayBuffer());
+    if (local.getUint32(0,true) !== 0x04034b50) invalid();
+    const offset = start + 30 + local.getUint16(26,true) + local.getUint16(28,true);
+    if (offset + packed > pos) invalid();
+    let blob = file.slice(offset, offset+packed);
+    if (method === 8) {
+      const reader = blob.stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+      const parts = [];
+      let total = 0;
+      while (true) {
+        const {done,value} = await reader.read();
+        if (done) break;
+        total += value.length;
+        if (total > raw) { await reader.cancel(); invalid(); }
+        parts.push(value);
+      }
+      blob = new Blob(parts);
+    }
+    if (blob.size !== raw) invalid();
+    yield blob;
+  }
+}
+
+async function readExports(files, ingest) {
+  const budget = {remaining: 400_000_000};
+  for (const file of files) {
+    for await (const part of entries(file,budget)) {
+      ingest(JSON.parse(await part.text()));
+      await new Promise(resolve => setTimeout(resolve,0));
+    }
+  }
+}
+
+const strings = {
+  title:['What’s still on repeat?', 'Hâlâ ne dinliyorsun?'],
+  intro:['Find the songs you return to on Spotify and start exploring them on YouTube Music.', 'Spotify’da tekrar açtığın parçaları keşfet ve YouTube Music’te nereden başlayacağını seç.'],
+  choose:['Open ZIP or JSON', 'ZIP veya JSON seç'],
+  demo:['Try a demo', 'Örnekle dene'],
+  start:['Your history stays on this device', 'Dinleme geçmişin bu cihazda kalır'],
+  help:['Open your Spotify Extended Streaming History ZIP. You can select Account Data alongside it to give saved songs extra weight. No installation, account connection or upload required.', 'Spotify geniş kapsamlı dinleme geçmişi ZIP’ini aç. Kayıtlı şarkılara ek ağırlık vermek için hesap verilerini de aynı anda seçebilirsin. Kurulum, hesap bağlantısı veya sunucuya yükleme gerekmez.'],
+  request:['Request your data from Spotify ↗','Spotify’dan verilerini iste ↗'],
+  reset:['Clear data','Verileri temizle'],
+  guide:['Search for an artist or song, check the recording and like your favorites in YouTube Music. You can also pick artists if offered.', 'Şarkı veya sanatçıyı ara, doğru kaydı kontrol et ve sevdiklerini YouTube Music’te beğen. Sunulan sanatçılar arasından da seçim yapabilirsin.'],
+  taste:['Choose artists ↗','Sanatçı seç ↗'],
+  mix:['Starter mix','Başlangıç seçkisi'],
+  artist:['Artists','Sanatçılar'],
+  track:['Songs','Şarkılar'],
+  half:['180 days','180 gün'], quarter:['90 days','90 gün'], year:['365 days','365 gün'], ever:['All time','Tüm geçmiş'],
+  save:['Export CSV','CSV indir'], more:['Show more','Devamını göster'],
+  why:['How does ranking work?', 'Sıralama nasıl çalışıyor?'],
+  method:['The period ends on the last recorded day (UTC). Skips and plays under 30 seconds are excluded, except completed short songs. Each minute earns one point up to four per play. Completed plays earn 25% more. Each distinct day adds two points per track. Saved tracks get a 15% bonus. Artist scores sum their tracks.', 'Dönem son kaydın olduğu gün biter (UTC). Atlanan parçalar ve tamamlanmadan kesilen 30 saniyeden kısa dinlemeler dışarıda kalır. Her dakika bir puan getirir, dinleme başına üst sınır dört puandır. Tamamlanan kayıtlar %25 ek puan alır. Her farklı gün şarkıya iki puan ekler. Kitaplıktaki şarkıların puanı %15 artar. Sanatçı puanı şarkıların toplamıdır.'],
+  limits:['Extended history takes priority. Standard history can lack skip and completion data. Identifiable podcasts, audiobooks and private plays are excluded. This estimate cannot recreate a recommendation algorithm or import past plays.', 'Geniş kapsamlı geçmişe öncelik verilir. Standart geçmişte atlama ve bitirme bilgisi eksik olabilir. Tanınabilen podcast, sesli kitap ve gizli oturumlar çıkarılır. Bu tahmin, öneri algoritmasını kopyalayamaz ve geçmiş dinlemeleri aktaramaz.'],
+  privacy:['Analysis runs offline. Opening a search sends that query to YouTube Music. No account changes are made. Clearing the page does not delete downloaded CSV files.', 'Analiz çevrimdışı çalışır. Bir arama açtığında sorgu YouTube Music’e gider. Hesabında otomatik işlem yapılmaz. Sayfayı temizlemek indirdiğin CSV dosyalarını silmez.'],
+  loading:['Reading history…','Geçmiş okunuyor…'],
+  missing:['No music history found. Select the ZIP with Streaming_History_Audio or StreamingHistory_music files.', 'Müzik geçmişi bulunamadı. Streaming_History_Audio veya StreamingHistory_music dosyalarını içeren ZIP’i seç.'],
+  limit:['Select fewer files. Limits are 100 MB per JSON and 400 MB in total.', 'Daha az dosya seç. Sınır JSON başına 100 MB, toplam 400 MB.'],
+  archive:['Unable to open the export. Extract the ZIP and select the history JSON files in a recent browser.', 'Arşiv açılamadı. ZIP’i çıkarıp geçmiş JSON dosyalarını güncel bir tarayıcıda seç.'],
+  sample:['Demo · Fictional artists','Örnek · Kurgusal sanatçılar'],
+  results:['Your listening profile','Dinleme profilin'],
+  ext:['Extended history','Geniş kapsamlı geçmiş'], basic:['Standard history','Standart geçmiş'],
+  empty:['No matches. Try another period or clear your filter.', 'Sonuç yok. Dönemi değiştir veya filtreyi temizle.'],
+  days:['days','gün'], plays:['plays','dinleme'], songs:['songs','şarkı'], artists:['artists','sanatçı'],
+  saved:['Saved','Kitaplıkta'], view:['View','Görünüm'], period:['Period','Dönem'],
+  filter:['Filter results','Listede ara'], search:['Search YouTube Music','YouTube Music’te ara'],
+  mixHint:['Up to 30 songs, at most two per artist.','En fazla 30 şarkı, sanatçı başına en çok iki parça.'],
+  hint:['The bar compares each score with the top result.', 'Çubuklar puanları ilk sıradaki sonuçla karşılaştırır.']
+};
+
+const $ = id => document.getElementById(id);
+let tr = navigator.language.toLowerCase().startsWith('tr');
+const t = id => strings[id][Number(tr)];
+const date = n => new Date(n).toLocaleDateString(tr ? 'tr-TR' : 'en-GB', {timeZone:'UTC'});
+let library, result, matches, shown, demo, message;
+
+function translate() {
+  document.documentElement.lang = tr ? 'tr' : 'en';
+  $('lang').textContent = tr ? 'English' : 'Türkçe';
+  for (const el of document.querySelectorAll('[data-copy]')) el.textContent = t(el.dataset.copy);
+  for (const [id, label] of [['type','view'],['period','period'],['q','filter']]) {
+    $(id).setAttribute('aria-label',t(label));
+  }
+  $('q').placeholder = t('filter');
+  $('msg').textContent = message ? t(message) : '';
+  if (result) render();
+}
+
+function reset() {
+  library = collection();
+  result = null;
+  matches = [];
+  message = '';
+  demo = false;
+  $('files').value = $('q').value = $('msg').textContent = '';
+  $('type').value = 'mix';
+  $('period').value = '180';
+  $('list').replaceChildren();
+  $('meta').textContent = '';
+  $('start').hidden = false;
+  $('results').hidden = true;
+}
+
+async function load(files) {
+  reset();
+  $('choose').disabled = $('demo').disabled = true;
+  message = 'loading';
+  $('msg').textContent = t(message);
+  try {
+    await readExports(files, library.ingest);
+    message = $('msg').textContent = '';
+    update();
+    if (!result.size) throw new Error('missing');
+  } catch (error) {
+    reset();
+    message = ['missing','limit'].includes(error.message) ? error.message : 'archive';
+    $('msg').textContent = t(message);
+  } finally {
+    $('choose').disabled = $('demo').disabled = false;
+  }
+}
+
+function update() {
+  result = library.rank(Number($('period').value), $('type').value);
+  if (!result.size) return;
+  $('start').hidden = true;
+  $('results').hidden = false;
+  render();
+}
+
+function render() {
+  const r = result;
+  $('heading').textContent = t(demo ? 'sample' : 'results');
+  $('meta').textContent = [t(r.extended ? 'ext' : 'basic'), date(r.first)+' – '+date(r.last),
+    r.count+' '+t('plays'),r.artists+' '+t('artists'),r.tracks+' '+t('songs')].join('  •  ');
+  $('hint').textContent = t($('type').value === 'mix' ? 'mixHint' : 'hint');
+  const lower = s => s.toLocaleLowerCase(tr ? 'tr' : 'en');
+  const q = lower($('q').value.trim());
+  matches = r.rows.filter(s => lower([s.name,s.artist,s.best].join(' ')).includes(q));
+  $('save').disabled = !matches.length;
+  $('list').replaceChildren();
+  if (!matches.length) $('list').textContent = t('empty');
+  shown = 0;
+  appendRows();
+}
+
+function element(tag, value) {
+  const el = document.createElement(tag);
+  if (value != null) el.textContent = value;
+  return el;
+}
+
+function appendRows() {
+  const end = Math.min(matches.length, shown + 20);
+  while (shown < end) {
+    const s = matches[shown++];
+    const item = element('div'), box = element('div'), bar = element('div');
+    item.className = 'item';
+    bar.className = 'bar';
+    bar.style.width = Math.max(1, 100 * s.score / matches[0].score) + '%';
+    const sub = s.artist ? [s.artist, s.days.size+' '+t('days')] : [s.distinct+' '+t('songs'),s.best];
+    if (s.like) sub.push(t('saved'));
+    sub.push(s.count+' '+t('plays'));
+    box.append(element('b',s.name), element('small',sub.join(' · ')), bar);
+    item.append(element('small',shown), box);
+    if (!demo) {
+      const link = element('a','YT Music ↗');
+      link.href = searchURL(s);
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.setAttribute('aria-label',t('search')+' · '+s.name);
+      item.append(link);
+    }
+    $('list').append(item);
+  }
+  $('more').hidden = shown >= matches.length;
+}
+
+$('demo').onclick = () => {
+  reset();
+  demo = true;
+  const now = Date.UTC(2026,11,1);
+  const artists = ['Kıyı Atlası','Mor Dönemeç','Gece Hattı','Gölge Orkestrası','Yaz Saati','Turna Yolu'];
+  artists.forEach((artist,i) => {
+    const title = ['Kumsal','Son Çıkış','Dönüş','Gün Işığı','Başka Bir Yer','Uzak'][i];
+    library.ingest(Array.from({length:24-i*3}, (_,j) => ({
+      master_metadata_track_name:title + (j%3 ? '' : ' (Live)'),
+      master_metadata_album_artist_name:artist, ms_played:183000,
+      reason_end:'trackdone', skipped:j%7===3, ts:new Date(now-(j*6+i*16)*86400000).toISOString()
+    })));
+  });
+  update();
+};
+$('save').onclick = () => {
+  const link = element('a');
+  const url = URL.createObjectURL(new Blob([csv(matches)],{type:'text/csv;charset=utf-8'}));
+  link.href = url;
+  link.download = (demo ? 'demo-' : '') + 'TasteRelay-' + $('type').value + '.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+};
+$('lang').onclick = () => { tr = !tr; translate(); };
+$('type').onchange = $('period').onchange = update;
+$('q').oninput = render;
+$('more').onclick = appendRows;
+$('choose').onclick = () => $('files').click();
+$('files').onchange = e => {
+  const files = Array.from(e.target.files);
+  if (files.length) load(files);
+};
+$('clear').onclick = reset;
+reset();
+translate();
+</script>
+</body>
+</html>
