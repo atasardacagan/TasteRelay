@@ -1,5 +1,17 @@
 # TasteRelay
 
+## Connect Spotify and YouTube Music directly
+
+Download and extract the full project. Open **TasteRelay.cmd** on Windows or run `node connect.mjs` with Node.js 24+. If needed, open the private link printed in your terminal. Keep that link private. The stand-alone HTML remains the offline edition described below.
+
+1. On the [Spotify Dashboard](https://developer.spotify.com/dashboard), register the exact redirect `http://127.0.0.1:43827/spotify` for your personal Web API app. Enter its Client ID and connect with Spotify. No Spotify secret required.
+2. Enable [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com), configure Google consent and add yourself as a test user if testing. Create a [Desktop OAuth client](https://console.cloud.google.com/apis/credentials), choose the downloaded client JSON on the local screen and connect the correct channel. This is client configuration. No song file is needed.
+3. Choose top tracks, saved songs or your own playlists. Auto-match sends title and artist to YouTube. Review alternatives and omissions, name the list and explicitly approve. Each group of up to 50 creates a new private YouTube playlist. Resume a partial batch before moving on. YouTube Music displays eligible music only. API quotas apply. Likes and subscriptions stay unchanged.
+
+Use only on a trusted personal machine. Spotify access is read-only. YouTube requires a broad management permission. Credentials are held in memory. Disconnect and close the server when done. Revoke access on [Google](https://myaccount.google.com/connections) and [Spotify](https://www.spotify.com/account/apps/). Never commit client files. Run `node qa/connect.cjs` with the optional Playwright environment to test both providers using local fixtures.
+
+## Offline edition
+
 **Build a YouTube Music starter mix from the songs you actually return to on Spotify.** Explore an old month, rediscover unsaved favorites, and see how much of your listening a small playlist covers. One offline HTML file, in English and Turkish.
 
 [**Türkçe**](README.tr.md) · [Open the HTML file on GitHub](TasteRelay.html) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)

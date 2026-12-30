@@ -5,6 +5,9 @@
 *TasteRelay-*.txt
 *TasteRelay-*.png
 *.json
+*.secret
+client_secret*
+*.env
 *.jsonl
 *.tar*
 .env*

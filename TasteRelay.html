@@ -66,6 +66,7 @@ h1 em{display:block;color:var(--purple);font:italic 1.09em/1.04 Georgia,"Times N
 .pitch .primary{box-shadow:0 4px 8px #31168617}
 .note{font-size:13px;color:var(--muted);gap:6px}
 .note svg{width:16px}
+#offlineHint{display:block;max-width:425px;margin-top:10px;font-size:13px;color:var(--purple)}
 .artwork{width:100%;aspect-ratio:1.38;position:relative;isolation:isolate;transform:translateY(2%)}
 #sleeve,.vinyl{position:absolute;aspect-ratio:1;width:68%}
 #sleeve{inset:2% auto auto 2%;transform:rotate(-9deg);border-radius:3px;box-shadow:0 2px 2px #27233b35,0 13px 16px -7px #27203e36,0 30px 40px -18px #2b1a5b4d;transition:transform .6s}
@@ -364,6 +365,7 @@ summary{font-weight:650}
           <button id="demo" data-i="play"><span data-t="demo"></span></button>
         </div>
         <div class="note" data-i="lock"><span data-t="local"></span></div>
+        <small id="offlineHint" data-t="launcher"></small>
       </div>
       <div class="artwork" aria-hidden="true">
         <div class="vinyl"></div>
@@ -956,6 +958,7 @@ function compareList(queue,text) {
 }
 
 const copy = {
+  launcher:['For direct account transfer, open TasteRelay.cmd or run node connect.mjs from the project ZIP.','Doğrudan aktarım için proje ZIP’indeki TasteRelay.cmd dosyasını aç veya node connect.mjs çalıştır.'],
   title:['Take your taste','Müzik zevkini'],
   accent:['with you.','yanında taşı.'],
   lead:['Turn your Spotify history into a YouTube Music starter mix, including the songs you played on repeat but never saved.', 'Spotify’da tekrar tekrar dinlediğin parçaları bul. Hiç kaydetmediğin favorilerini de YouTube Music seçkine ekle.'],

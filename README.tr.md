@@ -1,5 +1,18 @@
 # TasteRelay
 
+## Doğrudan Spotify → YouTube Music aktarımı
+
+**CSV gerekmez.** Projeyi ZIP olarak indirip çıkar. Windows’ta **TasteRelay.cmd** dosyasını aç. Diğer sistemlerde proje klasöründe `node connect.mjs` çalıştır. Node.js 24+ gerekir. Tarayıcı açılmazsa terminaldeki özel bağlantıyı kullan ve bu adresi paylaşma. Tek başına HTML dosyası aşağıdaki çevrimdışı sürümü açar.
+
+1. [Spotify Dashboard](https://developer.spotify.com/dashboard) içinde kişisel Web API uygulamanın dönüş adresine tam olarak `http://127.0.0.1:43827/spotify` ekle. Client ID değerini yerel ekrana gir. Spotify sırrı gerekmez. **Bağlan** ile Spotify’da onay ver.
+2. [Google Cloud](https://console.cloud.google.com/apis/library/youtube.googleapis.com) içinde YouTube Data API v3’ü aç. OAuth izin ekranını yapılandır, test modunda kendi Google hesabını test kullanıcısı olarak ekle. [Kimlik bilgileri](https://console.cloud.google.com/apis/credentials) bölümünden **OAuth Client ID → Desktop app** oluştur. İndirilen istemci JSON’unu yalnızca yerel ekranda seç. YouTube Music altında **Bağlan** ile doğru kanalı yetkilendir. İstemci dosyası bir defalık uygulama ayarıdır. Şarkı dosyası gerekmez.
+3. Favorilerini, beğenilenlerini veya **Listelerimi getir** ile sahibi olduğun bir listeyi seç. **Otomatik eşleştir** her sanatçı ve başlığı YouTube’da arar. En fazla 50 kayıtlık gruplarla çalışır. Alternatif kayıtlara bak, istemediklerini atla ve listeye ad ver. **İncele → Onayla ve aktar** ile yalnızca seçilenleri yeni özel YouTube listesine ekle. Her yeni grup ayrı liste oluşturur. Yarım kalan aynı grup için **Sürdür** kullan.
+4. **YouTube Music’te aç** bağlantısıyla kontrol et. YouTube Music tüm videoları müzik olarak tanımayabilir. API kotası ve hesap erişim kısıtları uygulanır. Beğeni veya abonelik değişmez. Mevcut çevrimdışı seçkini de başlatıcı açıkken aktarım penceresindeki **Doğrudan aktar** ile gönderebilirsin.
+
+Yalnızca kendi bilgisayarında kullan. Yetkiler geniş kapsamlı YouTube yönetim izni içerir. Spotify salt okunurdur. Oturum anahtarları bellektedir. Yeniden bağlanmak için istemci bilgilerini tekrar seç. Bağlantıyı kes ve terminali kapat. Kalıcı izinleri [Google](https://myaccount.google.com/connections) ve [Spotify](https://www.spotify.com/account/apps/) üzerinden kaldırabilirsin. İstemci dosyalarını depoya yükleme.
+
+## Çevrimdışı kullanım
+
 **Spotify’da tekrar tekrar dinlediğin şarkılardan YouTube Music için bir başlangıç listesi hazırla.** Eski bir aya dön, kaydetmediğin favorilerini bul ve seçtiğin parçaların dinlemelerinin ne kadarını kapsadığını gör. Türkçe ve İngilizce çalışan tek bir çevrimdışı HTML dosyası.
 
 [English](README.md) · [GitHub’da HTML dosyasını aç](TasteRelay.html) · [Katkı rehberi](CONTRIBUTING.md) · [MIT](LICENSE)

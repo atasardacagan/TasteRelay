@@ -1,4 +1,5 @@
 const copy = {
+  launcher:['For direct account transfer, open TasteRelay.cmd or run node connect.mjs from the project ZIP.','Doğrudan aktarım için proje ZIP’indeki TasteRelay.cmd dosyasını aç veya node connect.mjs çalıştır.'],
   title:['Take your taste','Müzik zevkini'],
   accent:['with you.','yanında taşı.'],
   lead:['Turn your Spotify history into a YouTube Music starter mix, including the songs you played on repeat but never saved.', 'Spotify’da tekrar tekrar dinlediğin parçaları bul. Hiç kaydetmediğin favorilerini de YouTube Music seçkine ekle.'],

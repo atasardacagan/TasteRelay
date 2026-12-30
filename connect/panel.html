@@ -1,0 +1,60 @@
+<dialog id="relay" aria-labelledby="relayTitle">
+ <div class="spread"><h2 id="relayTitle">Spotify → YouTube Music</h2><button id="hideRelay" class="icon" aria-label="Kapat / Close">✕</button></div>
+ <p data-r="intro"></p>
+ <div class="links">
+  <div><b>Spotify</b><span id="spState"></span><button id="loginSp" data-r="link"></button></div>
+  <div><b>YouTube Music</b><span id="ytState"></span><button id="loginYt" data-r="link"></button></div>
+ </div>
+ <details id="setup" open>
+  <summary data-r="setup"></summary>
+  <label><a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener noreferrer">Spotify Dashboard ↗</a>
+   <span data-r="spotify"></span> <code>http://127.0.0.1:43827/spotify</code>
+   <input id="spId" placeholder="Spotify Client ID" maxlength="32" autocomplete="off"></label>
+  <label><a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">Google Cloud ↗</a>
+   <span data-r="google"></span>
+   <input type="file" id="ytClient" accept=".json"></label>
+  <small data-r="private"></small>
+  <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube Terms</a> ·
+  <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy</a>
+ </details>
+ <div id="sourcePanel">
+  <div class="actions">
+   <select id="originList" data-a="source">
+    <option value="short_term" data-r="short"></option>
+    <option value="medium_term" data-r="medium"></option>
+    <option value="long_term" data-r="long"></option>
+    <option value="saved" data-r="saved"></option>
+    <option value="local" id="localChoice" data-r="local"></option>
+    <optgroup id="owned" label="Spotify"></optgroup>
+   </select>
+   <select id="batchSize" data-a="batch"><option>10</option><option selected>20</option><option>30</option><option>50</option></select>
+   <button id="getLists" class="text" data-r="lists"></button>
+  </div>
+  <small data-r="terms"></small>
+  <div class="actions">
+   <button class="primary" id="matchSongs" data-r="match"></button>
+   <button id="nextSongs" hidden data-r="next"></button>
+   <button id="stopMatch" hidden data-r="stop"></button>
+   <button id="unlink" class="text" data-r="unlink"></button>
+  </div>
+ </div>
+ <p id="relayStatus" role="status"></p>
+ <div id="reviewSongs" hidden>
+  <p data-r="verify"></p>
+  <div id="pairs"></div>
+  <div class="actions">
+   <input id="listName" value="TasteRelay" maxlength="100" data-a="name">
+   <button class="primary" id="submitList"></button>
+  </div>
+  <p id="sent" role="status"></p>
+ </div>
+</dialog>
+<dialog id="consent" aria-labelledby="consentTitle">
+ <h2 data-r="verifyTitle" id="consentTitle"></h2>
+ <p id="scope"></p>
+ <div id="approved"></div>
+ <div class="actions">
+  <button id="decline" data-r="cancel"></button>
+  <button class="primary" id="approve" data-r="approve"></button>
+ </div>
+</dialog>
